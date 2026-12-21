@@ -19,3 +19,8 @@ five verification jobs plus an outcome recorder:
 - `record-outcomes` asserts the documented job results and Action outputs.
 
 No secrets are used. Every workflow job runs on `ubuntu-latest`.
+
+## Pull request trigger
+
+The workflow runs on `pull_request`. This pull request adds this note so the
+verification jobs execute on a genuine pull request event.
