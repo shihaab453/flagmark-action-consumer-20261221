@@ -1,0 +1,7 @@
+{
+  "eval": {
+    "split": "test",
+    "accuracy": 0.75,
+    "f1": 1.0
+  }
+}

@@ -1,0 +1,239 @@
+name: Verify FlagMark evidence
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  clean-experiment:
+    name: Clean experiment (version pin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      exit-code: ${{ steps.flagmark.outputs.exit-code }}
+      status: ${{ steps.flagmark.outputs.status }}
+      flagmark-version: ${{ steps.flagmark.outputs.flagmark-version }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Verify FlagMark evidence
+        id: flagmark
+        uses: shihaab453/flagmark/.github/actions/flagmark-verify@3208c1a143d65c302774eb37563afd3d3d10a6b4
+        with:
+          scope: experiment
+          path: fixtures/clean-experiment
+          strict: "true"
+          version: "0.2.0a2"
+
+  clean-source-revision:
+    name: Clean experiment (source revision pin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      exit-code: ${{ steps.flagmark.outputs.exit-code }}
+      status: ${{ steps.flagmark.outputs.status }}
+      flagmark-version: ${{ steps.flagmark.outputs.flagmark-version }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Verify FlagMark evidence
+        id: flagmark
+        uses: shihaab453/flagmark/.github/actions/flagmark-verify@3208c1a143d65c302774eb37563afd3d3d10a6b4
+        with:
+          scope: experiment
+          path: fixtures/clean-experiment
+          strict: "true"
+          source-revision: "3208c1a143d65c302774eb37563afd3d3d10a6b4"
+
+  findings-experiment:
+    name: Findings experiment
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      exit-code: ${{ steps.flagmark.outputs.exit-code }}
+      status: ${{ steps.flagmark.outputs.status }}
+      flagmark-version: ${{ steps.flagmark.outputs.flagmark-version }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Verify FlagMark evidence
+        id: flagmark
+        uses: shihaab453/flagmark/.github/actions/flagmark-verify@3208c1a143d65c302774eb37563afd3d3d10a6b4
+        with:
+          scope: experiment
+          path: fixtures/findings-experiment
+          strict: "true"
+          version: "0.2.0a2"
+
+  error-missing-path:
+    name: Error missing experiment path
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      exit-code: ${{ steps.flagmark.outputs.exit-code }}
+      status: ${{ steps.flagmark.outputs.status }}
+      flagmark-version: ${{ steps.flagmark.outputs.flagmark-version }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Verify FlagMark evidence
+        id: flagmark
+        uses: shihaab453/flagmark/.github/actions/flagmark-verify@3208c1a143d65c302774eb37563afd3d3d10a6b4
+        with:
+          scope: experiment
+          path: fixtures/missing-experiment
+          strict: "true"
+          version: "0.2.0a2"
+
+  error-invalid-scope:
+    name: Error invalid scope input
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      exit-code: ${{ steps.flagmark.outputs.exit-code }}
+      status: ${{ steps.flagmark.outputs.status }}
+      flagmark-version: ${{ steps.flagmark.outputs.flagmark-version }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Verify FlagMark evidence
+        id: flagmark
+        uses: shihaab453/flagmark/.github/actions/flagmark-verify@3208c1a143d65c302774eb37563afd3d3d10a6b4
+        with:
+          scope: bogus
+          path: fixtures/clean-experiment
+          strict: "true"
+          version: "0.2.0a2"
+
+  record-outcomes:
+    name: Record Action outcomes
+    if: always()
+    needs:
+      - clean-experiment
+      - clean-source-revision
+      - findings-experiment
+      - error-missing-path
+      - error-invalid-scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Assert documented outcomes
+        shell: bash
+        env:
+          CLEAN_RESULT: ${{ needs.clean-experiment.result }}
+          CLEAN_EXIT: ${{ needs.clean-experiment.outputs.exit-code }}
+          CLEAN_STATUS: ${{ needs.clean-experiment.outputs.status }}
+          CLEAN_VERSION: ${{ needs.clean-experiment.outputs.flagmark-version }}
+          SOURCE_RESULT: ${{ needs.clean-source-revision.result }}
+          SOURCE_EXIT: ${{ needs.clean-source-revision.outputs.exit-code }}
+          SOURCE_STATUS: ${{ needs.clean-source-revision.outputs.status }}
+          SOURCE_VERSION: ${{ needs.clean-source-revision.outputs.flagmark-version }}
+          FINDINGS_RESULT: ${{ needs.findings-experiment.result }}
+          FINDINGS_EXIT: ${{ needs.findings-experiment.outputs.exit-code }}
+          FINDINGS_STATUS: ${{ needs.findings-experiment.outputs.status }}
+          FINDINGS_VERSION: ${{ needs.findings-experiment.outputs.flagmark-version }}
+          MISSING_RESULT: ${{ needs.error-missing-path.result }}
+          MISSING_EXIT: ${{ needs.error-missing-path.outputs.exit-code }}
+          MISSING_STATUS: ${{ needs.error-missing-path.outputs.status }}
+          MISSING_VERSION: ${{ needs.error-missing-path.outputs.flagmark-version }}
+          SCOPE_RESULT: ${{ needs.error-invalid-scope.result }}
+          SCOPE_EXIT: ${{ needs.error-invalid-scope.outputs.exit-code }}
+          SCOPE_STATUS: ${{ needs.error-invalid-scope.outputs.status }}
+          SCOPE_VERSION: ${{ needs.error-invalid-scope.outputs.flagmark-version }}
+        run: |
+          set +x
+          set -euo pipefail
+          printf 'clean-experiment: result=%s exit-code=%s status=%s version=%s\n' "$CLEAN_RESULT" "$CLEAN_EXIT" "$CLEAN_STATUS" "$CLEAN_VERSION"
+          printf 'clean-source-revision: result=%s exit-code=%s status=%s version=%s\n' "$SOURCE_RESULT" "$SOURCE_EXIT" "$SOURCE_STATUS" "$SOURCE_VERSION"
+          printf 'findings-experiment: result=%s exit-code=%s status=%s version=%s\n' "$FINDINGS_RESULT" "$FINDINGS_EXIT" "$FINDINGS_STATUS" "$FINDINGS_VERSION"
+          printf 'error-missing-path: result=%s exit-code=%s status=%s version=%s\n' "$MISSING_RESULT" "$MISSING_EXIT" "$MISSING_STATUS" "$MISSING_VERSION"
+          printf 'error-invalid-scope: result=%s exit-code=%s status=%s version=%s\n' "$SCOPE_RESULT" "$SCOPE_EXIT" "$SCOPE_STATUS" "$SCOPE_VERSION"
+          test "$CLEAN_RESULT" = "success"
+          test "$CLEAN_EXIT" = "0"
+          test "$CLEAN_STATUS" = "clean"
+          test "$CLEAN_VERSION" = "0.2.0a2"
+          test "$SOURCE_RESULT" = "success"
+          test "$SOURCE_EXIT" = "0"
+          test "$SOURCE_STATUS" = "clean"
+          test "$SOURCE_VERSION" = "0.2.0a2"
+          test "$FINDINGS_RESULT" = "failure"
+          test "$FINDINGS_EXIT" = "1"
+          test "$FINDINGS_STATUS" = "findings"
+          test "$FINDINGS_VERSION" = "0.2.0a2"
+          test "$MISSING_RESULT" = "failure"
+          test "$MISSING_EXIT" = "2"
+          test "$MISSING_STATUS" = "error"
+          test "$MISSING_VERSION" = "0.2.0a2"
+          test "$SCOPE_RESULT" = "failure"
+          test "$SCOPE_EXIT" = "2"
+          test "$SCOPE_STATUS" = "error"
+          test -z "$SCOPE_VERSION"
+          {
+            printf '## Action outcome assertions\n\n'
+            printf '| Job | Job result | exit-code | status | flagmark-version |\n'
+            printf '| --- | --- | --- | --- | --- |\n'
+            printf '| clean-experiment | %s | %s | %s | %s |\n' "$CLEAN_RESULT" "$CLEAN_EXIT" "$CLEAN_STATUS" "$CLEAN_VERSION"
+            printf '| clean-source-revision | %s | %s | %s | %s |\n' "$SOURCE_RESULT" "$SOURCE_EXIT" "$SOURCE_STATUS" "$SOURCE_VERSION"
+            printf '| findings-experiment | %s | %s | %s | %s |\n' "$FINDINGS_RESULT" "$FINDINGS_EXIT" "$FINDINGS_STATUS" "$FINDINGS_VERSION"
+            printf '| error-missing-path | %s | %s | %s | %s |\n' "$MISSING_RESULT" "$MISSING_EXIT" "$MISSING_STATUS" "$MISSING_VERSION"
+            printf '| error-invalid-scope | %s | %s | %s | %s |\n' "$SCOPE_RESULT" "$SCOPE_EXIT" "$SCOPE_STATUS" "$SCOPE_VERSION"
+          } >> "$GITHUB_STEP_SUMMARY"
